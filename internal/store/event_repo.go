@@ -41,7 +41,7 @@ FROM events WHERE ceremony_id = ? AND payload_hash = ?`, ceremonyID, hash)
 func (r *EventRepo) ListByCeremony(ctx context.Context, q Querier, ceremonyID string) ([]*model.TranscriptEvent, error) {
 	rows, err := q.QueryContext(ctx, `
 SELECT id, ceremony_id, round, kind, party_id, payload, payload_hash, signature, prev_hash, seq, status, reason, received_at
-FROM events WHERE ceremony_id = ? ORDER BY seq DESC`, ceremonyID)
+FROM events WHERE ceremony_id = ? ORDER BY seq ASC`, ceremonyID)
 	if err != nil {
 		return nil, fmt.Errorf("query events: %w", err)
 	}

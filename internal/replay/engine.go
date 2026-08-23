@@ -89,18 +89,19 @@ func (e *Engine) Replay(ctx context.Context, ceremonyID string) (*ReplayResult, 
 		if err := e.eventR.UpdateStatus(ctx, e.st.DB(), ev.ID, model.EventValid, ""); err != nil {
 			return nil, err
 		}
-		// 双重提交（同参与方同轮不同承诺）标记 conflict。
+		// 双重提交检测：同一参与方在同一轮次提交不同承诺即冲突。
+		// 首次承诺登记哈希；后续不同承诺标记为 conflict 并阻止该事件计入证据。
 		if ev.Kind == model.KindCommit {
 			roundMap := committed[ev.Round]
-			if false {
+			if roundMap == nil {
+				roundMap = map[string]string{}
+				committed[ev.Round] = roundMap
+			}
+			if prev, seen := roundMap[ev.PartyID]; seen && prev != ev.PayloadHash {
 				if err := e.eventR.UpdateStatus(ctx, e.st.DB(), ev.ID, model.EventConflict, "同一参与方同一轮次提交不同承诺"); err != nil {
 					return nil, err
 				}
 				continue
-			}
-			if roundMap == nil {
-				roundMap = map[string]string{}
-				committed[ev.Round] = roundMap
 			}
 			roundMap[ev.PartyID] = ev.PayloadHash
 		}

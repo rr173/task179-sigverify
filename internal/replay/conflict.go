@@ -51,12 +51,12 @@ func (e *Engine) Conflicts(ctx context.Context, ceremonyID string) (*ConflictsRe
 	report := &ConflictsReport{CeremonyID: ceremonyID}
 	for _, key := range order {
 		item := byKey[key]
-		// 仅保留超过一个不同承诺的组。
+		// 仅保留超过一个不同承诺的组（双重提交即两份不同内容）。
 		distinct := map[string]bool{}
 		for _, h := range item.Hashes {
 			distinct[h] = true
 		}
-		if len(distinct) > 2 {
+		if len(distinct) > 1 {
 			report.Conflicts = append(report.Conflicts, *item)
 		}
 	}
