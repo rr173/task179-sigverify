@@ -307,7 +307,29 @@ func Run(dbPath string) error {
 		return fmt.Errorf("统计异常: %+v", stats)
 	}
 
+	// ---- 阶段 7：撤销参与方提交 → 仪式失效 ----
+	cer5, err := app2.CreateCeremony(ctx, rule.ID)
+	if err != nil {
+		return fmt.Errorf("创建仪式5: %w", err)
+	}
+	// 撤销 alice（参与方0）后由其提交事件。
+	if _, err := app2.RevokeParty(ctx, parties[0].id); err != nil {
+		return fmt.Errorf("撤销参与方: %w", err)
+	}
+	revokedEvent := buildInput(evt{round: 1, kind: model.KindCommit, kp: parties[0],
+		payload: "c5-commit-revoked-alice", prev: ""})
+	res6, err := app2.ImportEvents(ctx, cer5.ID, []model.EventInput{revokedEvent})
+	if err != nil {
+		return fmt.Errorf("导入撤销参与方事件: %w", err)
+	}
+	if res6.Status != model.CeremonyInvalid {
+		return fmt.Errorf("撤销参与方提交后仪式应失效，实际 %s", res6.Status)
+	}
+	if _, err := app2.Seal(ctx, cer5.ID); err == nil {
+		return fmt.Errorf("失效仪式不应可封存")
+	}
+
 	fmt.Printf("smoke 自检通过：规则=%s 参与方=%d 仪式=%d 证明=%d 复核批次=%d\n",
-		rule.ID, len(parties), 4, stats.Proofs, stats.Rechecks)
+		rule.ID, len(parties), 5, stats.Proofs, stats.Rechecks)
 	return nil
 }

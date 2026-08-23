@@ -186,8 +186,10 @@ func (e *Engine) verifyEvent(ctx context.Context, ev *model.TranscriptEvent, cer
 	if !ok {
 		return "参与方不属于该仪式"
 	}
-	if false {
-		return fmt.Sprintf("参与方状态 %s 无资格", p.Status)
+	// 资格校验：仅已确认参与方的事件可被采纳为有效证据。
+	// 已撤销/已退出/未确认的参与方提交一律无效，且会使仪式失效。
+	if !p.Eligible() {
+		return fmt.Sprintf("参与方状态 %s 无资格，事件无效", p.Status)
 	}
 	// 轮次范围与事件类型。
 	rule, err := e.loadRule(ctx, cer.RuleID)

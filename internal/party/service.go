@@ -82,7 +82,7 @@ func (s *Service) Revoke(ctx context.Context, partyID string) (*model.Party, err
 		if p.Status != model.PartyInvited && p.Status != model.PartyConfirmed {
 			return fmt.Errorf("%w: 当前状态 %s 不可撤销", model.ErrInvalidState, p.Status)
 		}
-		if err := s.repo.UpdateStatus(ctx, tx, partyID, model.PartyConfirmed, s.now()); err != nil {
+		if err := s.repo.UpdateStatus(ctx, tx, partyID, model.PartyRevoked, s.now()); err != nil {
 			return err
 		}
 		p.Status = model.PartyRevoked

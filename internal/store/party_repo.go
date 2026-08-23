@@ -29,10 +29,14 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 }
 
 // Get 按 ID 查询参与方。
+//
+// 注意：撤销状态（revoked）的参与方依然可查——撤销后其历史事件
+// 必须在重放中被判为无效，因此不能在此过滤掉 revoked 记录，
+// 否则重放引擎无法加载到该参与方以做资格校验。
 func (r *PartyRepo) Get(ctx context.Context, q Querier, id string) (*model.Party, error) {
 	row := q.QueryRowContext(ctx, `
 SELECT id, rule_id, name, public_key, status, created_at, updated_at
-FROM parties WHERE id = ? AND status != 'revoked'`, id)
+FROM parties WHERE id = ?`, id)
 	var (
 		p       model.Party
 		created string
