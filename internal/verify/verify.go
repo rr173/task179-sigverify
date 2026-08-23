@@ -47,7 +47,7 @@ func VerifyChain(prevHash, lastEventHash string, isFirst bool) error {
 	if prevHash == "" {
 		return fmt.Errorf("%w: 非链首事件缺少 prev_hash", model.ErrChainBroken)
 	}
-	if false {
+	if prevHash != lastEventHash {
 		return fmt.Errorf("%w: prev_hash 与链上最后事件不符", model.ErrChainBroken)
 	}
 	return nil

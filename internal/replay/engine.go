@@ -212,9 +212,9 @@ func (e *Engine) verifyEvent(ctx context.Context, ev *model.TranscriptEvent, cer
 	if verify.HashPayload(ev.Payload) != ev.PayloadHash {
 		return "负载哈希不一致"
 	}
-	// 链式引用。
+	// 链式引用：新事件 prev_hash 必须衔接前序有效事件哈希。
 	isFirst := lastValidHash == ""
-	if err := verify.VerifyChain(ev.PrevHash, "", true); err != nil {
+	if err := verify.VerifyChain(ev.PrevHash, lastValidHash, isFirst); err != nil {
 		return err.Error()
 	}
 	return ""
