@@ -49,7 +49,8 @@ func (e *Engine) Missing(ctx context.Context, ceremonyID string) (*MissingReport
 	report := &MissingReport{CeremonyID: ceremonyID, Status: cer.Status}
 	for _, rd := range rule.Rounds {
 		have := len(validByRound[rd.Number])
-		if have > rd.MinConfirm {
+		// 门限已满足（有效确认数达到 MinConfirm）即视为该轮不缺失，不再报告。
+		if have >= rd.MinConfirm {
 			continue
 		}
 		item := MissingItem{Round: rd.Number, Need: rd.MinConfirm, Have: have}

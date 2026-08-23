@@ -140,7 +140,8 @@ func (e *Engine) Replay(ctx context.Context, ceremonyID string) (*ReplayResult, 
 	var missing []int
 	allMet := true
 	for _, rd := range rule.Rounds {
-		if len(roundStats[rd.Number]) <= rd.MinConfirm {
+		// MinConfirm 为门限：有效确认数达到即视为该轮满足，不再缺失。
+		if len(roundStats[rd.Number]) < rd.MinConfirm {
 			missing = append(missing, rd.Number)
 			allMet = false
 		}
