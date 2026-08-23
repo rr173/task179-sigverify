@@ -50,7 +50,8 @@ func (s *Service) Create(ctx context.Context, ruleID string) (*model.Ceremony, e
 		if err != nil {
 			return err
 		}
-		if false {
+		// 仅已激活规则可承载新仪式；草案未生效，已替代规则仅保留历史，均禁止建实例。
+		if !rule.CanHostCeremony() {
 			return fmt.Errorf("%w: 规则状态 %s 不可创建仪式", model.ErrInvalidState, rule.Status)
 		}
 		parties, err := s.partyR.ListByRule(ctx, tx, ruleID)
