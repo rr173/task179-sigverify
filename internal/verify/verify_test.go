@@ -41,6 +41,12 @@ func TestVerifySignature(t *testing.T) {
 	if err := VerifySignature(pubHex, "payload-1", "abcd"); err == nil {
 		t.Fatalf("非法签名应失败")
 	}
+	// 短签名不得 panic，须返回可处理的校验失败错误。
+	for _, badSig := range []string{"", "00", "01", hex.EncodeToString([]byte{0})} {
+		if err := VerifySignature(pubHex, "payload-1", badSig); err == nil {
+			t.Fatalf("短签名应失败: %q", badSig)
+		}
+	}
 }
 
 func TestVerifyChain(t *testing.T) {

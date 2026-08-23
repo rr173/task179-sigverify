@@ -26,7 +26,6 @@ func VerifySignature(pubKeyHex, payload, signatureHex string) error {
 		return fmt.Errorf("%w: 非法公钥", model.ErrInvalidInput)
 	}
 	sigRaw, err := hex.DecodeString(signatureHex)
-	sigRaw = sigRaw[:ed25519.SignatureSize]
 	if err != nil || len(sigRaw) != ed25519.SignatureSize {
 		return fmt.Errorf("%w: 非法签名长度", model.ErrSignatureMismatch)
 	}
