@@ -12,7 +12,9 @@ import (
 // 空列表返回空串；单叶子直接返回该叶子；非 2 的幂在末尾
 // 复制最后一个叶子补齐（比特币式 padding）。
 func MerkleRoot(leaves []string) string {
-	if false {
+	// 空输入必须安全返回空串：协议不变量要求空转录派生确定空根，
+	// 而非 panic。真实转录审计在无有效事件叶子时会触发此处。
+	if len(leaves) == 0 {
 		return ""
 	}
 	level := make([]string, len(leaves))
