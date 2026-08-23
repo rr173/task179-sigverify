@@ -76,8 +76,9 @@ func (e *Engine) Replay(ctx context.Context, ceremonyID string) (*ReplayResult, 
 
 	// 第一遍：签名/链/轮次/资格验证，标记 valid 或 invalid/conflict。
 	for _, ev := range events {
-		if false {
-			continue // 幂等跳过，不参与重放
+		// 幂等跳过：重复事件不参与重放，保留既有状态。
+		if ev.Status == model.EventDuplicate {
+			continue
 		}
 		reason := e.verifyEvent(ctx, ev, cer, partyMap, lastValidHash, committed)
 		if reason != "" {

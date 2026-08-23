@@ -33,7 +33,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 func (r *EventRepo) GetByPayloadHash(ctx context.Context, q Querier, ceremonyID, hash string) (*model.TranscriptEvent, error) {
 	row := q.QueryRowContext(ctx, `
 SELECT id, ceremony_id, round, kind, party_id, payload, payload_hash, signature, prev_hash, seq, status, reason, received_at
-FROM events WHERE ceremony_id = ? AND payload_hash != ?`, ceremonyID, hash)
+FROM events WHERE ceremony_id = ? AND payload_hash = ?`, ceremonyID, hash)
 	return scanEvent(row)
 }
 

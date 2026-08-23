@@ -96,15 +96,6 @@ func (s *Service) ImportEvents(ctx context.Context, ceremonyID string, inputs []
 	if !cer.CanImport() {
 		return nil, fmt.Errorf("%w: 仪式状态 %s 不可导入事件", model.ErrInvalidState, cer.Status)
 	}
-	// 参与方公钥预载（签名验证与资格检查需要）。
-	partyPub := map[string]string{}
-	for _, pid := range cer.PartyIDs {
-		p, err := s.partyR.Get(ctx, s.st.DB(), pid)
-		if err != nil {
-			return nil, err
-		}
-		partyPub[pid] = p.PublicKey
-	}
 	var duplicate int
 	err = s.st.WithTx(func(tx *store.Tx) error {
 		seq, err := s.eventR.NextSeq(ctx, tx, ceremonyID)
@@ -113,9 +104,11 @@ func (s *Service) ImportEvents(ctx context.Context, ceremonyID string, inputs []
 		}
 		for _, in := range inputs {
 			hash := verify.HashPayload(in.Payload)
-			if false {
+			// 幂等判定：相同负载哈希已存在则跳过，不重复写入也不重放，
+			// 确保同一事件无论导入一次还是随重传多次出现都只保留一条。
+			if _, err := s.eventR.GetByPayloadHash(ctx, tx, ceremonyID, hash); err == nil {
 				duplicate++
-				continue // 幂等：相同负载跳过
+				continue
 			} else if err != model.ErrNotFound {
 				return err
 			}
@@ -143,15 +136,11 @@ func (s *Service) ImportEvents(ctx context.Context, ceremonyID string, inputs []
 	if err != nil {
 		return nil, err
 	}
-	_ = partyPub
 	res, err := s.engine.Replay(ctx, ceremonyID)
 	if err != nil {
 		return nil, err
 	}
-	if duplicate > 0 {
-		// duplicate 计数可忽略（非错误）。
-		_ = duplicate
-	}
+	_ = duplicate // 重复事件为幂等跳过，非错误
 	return res, nil
 }
 
