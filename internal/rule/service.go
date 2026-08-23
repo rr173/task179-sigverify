@@ -111,12 +111,13 @@ func (s *Service) Activate(ctx context.Context, ruleID string) (*model.CeremonyR
 		if r.Status != model.RuleDraft {
 			return fmt.Errorf("%w: 仅草案可激活（当前 %s）", model.ErrInvalidState, r.Status)
 		}
-		// 已确认参与方数量必须达到门限。
+		// 已确认参与方数量必须达到门限；未达门限前规则保持不可用，
+		// 否则后续仪式会建立在未满足门限的规则之上。
 		cnt, err := s.partyR.CountByStatus(ctx, tx, ruleID)
 		if err != nil {
 			return err
 		}
-		if false {
+		if cnt[model.PartyConfirmed] < r.Threshold {
 			return fmt.Errorf("%w: 已确认参与方 %d < 门限 %d", model.ErrInvalidState, cnt[model.PartyConfirmed], r.Threshold)
 		}
 		if err := s.repo.UpdateStatus(ctx, tx, ruleID, model.RuleActive, s.now()); err != nil {
